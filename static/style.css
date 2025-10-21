@@ -1,0 +1,360 @@
+/* =================================
+   1. Reset (Remise à zéro)
+   ================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* =================================
+   2. Toile de fond (Body)
+   ================================= */
+body {
+    /* Typographie globale */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    
+    /* Centrage */
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* =================================
+   3. La Carte (Conteneur principal)
+   ================================= */
+.calculette {
+    background: #ffffff;
+    padding: 24px 32px; /* Un peu plus large que haut */
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    
+    /* S'assure qu'elle ne soit pas géante */
+    width: 100%;
+    max-width: 500px;
+    
+    /* Pour que ça ne colle pas aux bords sur mobile */
+    margin: 16px;
+}
+
+/* =================================
+   4. Typographie (Titres, Textes)
+   ================================= */
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #333;
+}
+
+p {
+    font-size: 18px;
+    margin-top: 24px; /* Espace au-dessus du résultat */
+    text-align: center;
+}
+
+#resultat {
+    font-weight: bold;
+    color: #007BFF; /* On met le résultat en bleu, c'est positif ! */
+    font-size: 1.2em; /* Un peu plus gros */
+}
+
+/* =================================
+   5. Groupe d'inputs
+   ================================= */
+.inputs-container {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espace entre les éléments */
+}
+
+/* Le "+" au milieu */
+.inputs-container span {
+    font-size: 22px;
+    font-weight: bold;
+    color: #555;
+}
+
+
+/* =================================
+   6. Éléments (Inputs & Boutons)
+   ================================= */
+input[type="number"] {
+    font-size: 16px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    text-align: center;
+    
+    /* Fait grandir les inputs pour prendre la place */
+    flex-grow: 1;
+    
+    /* Largeur de base (pour qu'ils ne soient pas minuscules) */
+    width: 100px; 
+}
+
+button {
+    font-size: 18px; /* Un peu plus gros pour le "=" */
+    font-weight: bold;
+    padding: 10px 16px;
+    border-radius: 5px;
+    border: none; 
+    
+    background-color: #007BFF;
+    color: white;
+    cursor: pointer;
+    
+    /* Petite transition pour un effet doux */
+    transition: background-color 0.2s ease-out;
+}
+
+/* =================================
+   7. États (Interaction)
+   ================================= */
+button:hover {
+    background-color: #0056b3;
+}
+
+input[type="number"]:focus {
+    /* On vire la bordure moche par défaut */
+    outline: none; 
+    
+    /* On crée la nôtre */
+    border-color: #007BFF;
+    box-shadow: 0 0 5px rgba(0,123,255,0.5);
+}
+
+
+/* =================================
+   8. Responsive (Media Query)
+   ================================= */
+
+/* Cette règle CSS ne s'activera QUE sur les écrans
+  dont la largeur est de 420px OU MOINS.
+  (420px est un bon point de "cassure" pour ce design)
+*/
+@media (max-width: 420px) {
+
+    /* On réduit le padding de la carte sur petit écran */
+    .calculette {
+        padding: 24px 16px; 
+    }
+
+    .inputs-container {
+        /* On change l'axe : de horizontal (row) à vertical (column) */
+        flex-direction: column;
+        
+        /* On augmente l'écart, car ils sont maintenant verticaux */
+        gap: 15px; 
+    }
+
+    /* On doit "réinitialiser" la largeur des inputs.
+      Sans ça, ils resteraient bloqués à "width: 100px".
+      Là, ils vont s'étirer pour prendre 100% de la largeur.
+    */
+    .inputs-container input {
+        width: 100%;
+    }
+
+    /* On centre le "+" qui est maintenant tout seul sur sa ligne */
+    .inputs-container span {
+        text-align: center;
+    }
+
+    /* On peut aussi réduire la taille du titre */
+    h1 {
+        font-size: 22px;
+    }
+}
+
+
+/* =================================
+   9. Section Verrouillée
+   ================================= */
+
+/* Style du séparateur */
+hr {
+    border: none; /* On vire la bordure 3D moche */
+    border-top: 1px solid #eee; /* On crée une ligne fine et moderne */
+    margin: 32px 0; /* De l'espace ! */
+}
+
+/* Style du titre de la nouvelle section */
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #666; /* Un peu plus clair que le h1 */
+}
+
+
+/* LA MAGIE DU VERROUILLAGE COMMENCE ICI 
+*/
+
+/* 1. On dit au conteneur principal qu'il sert de "référence"
+      pour un positionnement absolu. C'est crucial.
+*/
+#section-soustraction {
+    position: relative; /* Référence pour le .verrou-overlay */
+}
+
+/* 2. Le voile gris par-dessus 
+*/
+.verrou-overlay {
+    /* Positionnement absolu : il sort du flux normal */
+    position: absolute; 
+    top: 0;
+    left: 0;
+    
+    /* Il prend 100% de la taille de son parent (#section-soustraction) */
+    width: 100%;
+    height: 100%;
+    
+    /* Le fond gris semi-transparent qui "grise" ce qu'il y a dessous */
+    background-color: rgba(240, 240, 240, 0.9);
+    
+    /* On utilise Flexbox pour centrer le texte du lien */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    /* Pour être sûr qu'il soit bien par-dessus tout */
+    z-index: 10;
+    
+    border-radius: 8px; /* Pour suivre les coins arrondis du parent */
+}
+
+/* Style du texte dans le voile */
+.verrou-overlay p {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    margin-top: 0; /* On reset la marge du <p> */
+}
+
+/* Style du lien dans le voile */
+.verrou-overlay a {
+    display: inline-block; /* Pour lui donner un padding */
+    margin-top: 15px;
+    padding: 10px 16px;
+    background-color: #007BFF;
+    color: white;
+    text-decoration: none; /* Pas de souligné moche */
+    border-radius: 5px;
+    font-weight: 600;
+    transition: background-color 0.2s ease-out;
+}
+
+.verrou-overlay a:hover {
+    background-color: #0056b3;
+}
+
+/* =================================
+   10. Fausse Authentification
+   ================================= */
+.auth-container {
+    /* Aligne le bouton à droite */
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px; /* Espace avant le titre */
+}
+
+#boutonAuth {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    background-color: #6c757d; /* Un gris neutre par défaut */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-out;
+}
+
+#boutonAuth:hover {
+    background-color: #5a6268;
+}
+
+/* Cette classe "logged-in" sera ajoutée par le JavaScript
+  pour changer la couleur du bouton quand on est "connecté".
+*/
+#boutonAuth.logged-in {
+    background-color: #28a745; /* Un beau vert "connecté" */
+}
+#boutonAuth.logged-in:hover {
+    background-color: #218838;
+}
+
+/* =================================
+   11. Style du VRAI formulaire d'authentification
+   ================================= */
+.login-form {
+    width: 100%;
+    max-width: 300px; /* On limite la largeur du formulaire */
+    margin-top: 15px;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* On fait que les 2 boutons prennent 50% chacun */
+.auth-buttons button {
+    flex: 1; 
+    padding: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-out;
+}
+
+/* Bouton principal (Login) */
+#boutonLogin {
+    background-color: #007BFF;
+    color: white;
+}
+#boutonLogin:hover {
+    background-color: #0056b3;
+}
+
+/* Bouton secondaire (Register) */
+#boutonRegister {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ccc;
+}
+#boutonRegister:hover {
+    background-color: #e0e0e0;
+}
+
+/* Le message d'erreur/succès */
+.auth-message {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 15px;
+    text-align: center;
+    color: #d9534f; /* Rouge erreur par défaut */
+}
+/* Classe pour les messages de succès */
+.auth-message.success {
+    color: #28a745; /* Vert succès */
+}

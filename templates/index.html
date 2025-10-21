@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Ma Super Calculette</title>
+    </head>
+<body>
+
+    <h1>Ma Calculette </h1>
+    
+   <div class="auth-container">
+    <button id="boutonLogout" style="display: none;">Se déconnecter</button>
+</div>
+    
+    <main class="calculette">
+        
+        <div class="inputs-container">
+            
+            <h2>Addition</h2>
+
+            <input id="nombre1" type="number" placeholder="Nombre 1" step="any">
+
+            <span>+</span>
+
+            <input id="nombre2" type="number" placeholder="Nombre 2" step="any">
+
+            <button id="boutonCalculer"> = </button>
+        </div>
+
+
+        <p>
+          Résultat : <span id="resultat">...</span>
+          <button id="btn-pdf" style="display: none;">Télécharger en PDF</button>
+        </p>
+        
+        <hr>
+        
+        <div id="section-soustraction">
+            
+            <h2>Soustraction (Réservé)</h2>
+
+            <div class="inputs-container">
+                <input id="nombre3" type="number" step="any" placeholder="Nombre A">
+                <span>-</span>
+                <input id="nombre4" type="number" step="any" placeholder="Nombre B">
+                <button id="boutonSoustraire"> = </button>
+            </div>
+
+            <p>Résultat : <span id="resultatSoustraction">...</span></p>
+
+           <div class="verrou-overlay" id="login-form-overlay" style="display: none;">
+
+    <p>Connectez-vous pour accéder à cette fonction.</p>
+
+    <div class="login-form">
+        <input type="email" id="auth-email" placeholder="Votre email" autocomplete="email">
+        <input type="password" id="auth-password" placeholder="Mot de passe" autocomplete="current-password">
+
+        <div class="auth-buttons">
+            <button id="boutonLogin">Se connecter</button>
+            <button id="boutonRegister">S'inscrire</button>
+        </div>
+
+        <p class="auth-message" id="auth-message"></p>
+    </div>
+
+</div>
+
+        </div>
+            
+    
+    </main>
+
+   <script src="{{ url_for('static', filename='script.js') }}"></script>
+   
+</body>
+</html>

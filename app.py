@@ -1,11 +1,13 @@
 import sqlite3 # La base de données intégrée à Python
 from flask import Flask, session, jsonify, request # "request" est nouveau, pour lire les données du JS
+from flask import request, make_response, render_template
+from weasyprint import HTML
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash # Outils de hachage de mot de passe
 
 # --- Configuration de l'App ---
 app = Flask(__name__)
-CORS(app, origins="null", supports_credentials=True)
+CORS(app)
 app.secret_key = 'commentEstVotreBl@nquette?'
 DATABASE = 'users.db' # Le nom de notre base de données
 
@@ -34,7 +36,12 @@ def init_db_command():
     init_db()
     print('Base de données initialisée.')
 
-
+@app.route("/")
+def index():
+    # Flask va automatiquement chercher "index.html" dans le dossier "templates"
+    return render_template("index.html")
+    
+    
 # --- Routes d'Authentification (Mises à jour) ---
 
 @app.route("/register", methods=['POST'])
@@ -114,3 +121,52 @@ def check_status():
         return jsonify({'logged_in': True})
     else:
         return jsonify({'logged_in': False})
+        
+@app.route("/generate-pdf", methods=['POST'])
+def generate_pdf():
+    """
+    Génère un PDF à partir des données de calcul envoyées.
+    Le JS enverra : { 'input1': 5, 'input2': 10, 'result': 15 }
+    """
+    
+    # 1. Vérifier si l'utilisateur est connecté (sécurité)
+    if 'user_id' not in session:
+        return jsonify({'error': 'Non autorisé'}), 401
+
+    # 2. Obtenir les données envoyées par le JavaScript
+    data = request.get_json()
+    nombre1 = data.get('input1')
+    nombre2 = data.get('input2')
+    resultat = data.get('result')
+
+    # 3. Créer le contenu HTML pour notre PDF
+    html_string = f"""
+    <html>
+      <head>
+        <style>
+          body {{ font-family: sans-serif; text-align: center; }}
+          h1 {{ color: #007BFF; }}
+          .result {{ font-size: 24px; font-weight: bold; margin-top: 20px; }}
+        </style>
+      </head>
+      <body>
+        <h1>Rapport de Calcul</h1>
+        <p>Premier nombre : {nombre1}</p>
+        <p>Deuxième nombre : {nombre2}</p>
+        <div class="result">Résultat : {resultat}</div>
+      </body>
+    </html>
+    """
+
+    # 4. Générer le PDF en mémoire
+    pdf = HTML(string=html_string).write_pdf()
+
+    # 5. Créer et envoyer la réponse PDF
+    response = make_response(pdf)
+    response.headers['Content-Type'] = 'application/pdf'
+    # 'attachment' force le téléchargement du fichier
+    response.headers['Content-Disposition'] = 'attachment; filename=resultat_calcul.pdf'
+    
+    return response
+    
+
